@@ -2,4 +2,4 @@
 # backed by Apple's Vision framework and Foundation Models on this Mac).
 - insert:
     - id: localai
-      name: '@moustacher/dsh-localai'
+      name: 'dsh-localai'
