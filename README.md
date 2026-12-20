@@ -1,4 +1,4 @@
-# Local AI (Apple) — `dsh-localai`
+# Local AI (Apple) — `@moustacher/dsh-localai`
 
 Runs this Mac's on-device Apple models as DeepSeek Harness tools. No network, no API key,
 no quota — images and short text never leave the machine.
@@ -6,7 +6,7 @@ no quota — images and short text never leave the machine.
 ## Install
 
 ```sh
-dsh plugin --profile desktop add dsh-localai
+dsh plugin --profile desktop add @moustacher/dsh-localai
 dsh plugin --profile desktop add dsh-maclens   # supplies the `maclens` binary used by localai_vision
 ```
 
