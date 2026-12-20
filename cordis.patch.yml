@@ -1,0 +1,5 @@
+# Bundle layer: mount the localai plugin (index.js registers the localai_* tools
+# backed by Apple's Vision framework and Foundation Models on this Mac).
+- insert:
+    - id: localai
+      name: 'dsh-localai'

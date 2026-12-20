@@ -1,0 +1,69 @@
+{
+  "name": "dsh-localai",
+  "version": "0.1.0",
+  "description": "On-device Apple ML as DeepSeek Harness tools: all 11 Apple Vision operations plus Foundation Models text, structured JSON, and token counting. No network, no API key.",
+  "license": "MIT",
+  "author": {
+    "name": "platonic-solid",
+    "url": "https://github.com/platonic-solid"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.2.1-rc.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "dsh-maclens": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "dsh-maclens": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "apple",
+    "apple-vision",
+    "apple-intelligence",
+    "on-device",
+    "vision",
+    "foundation-models",
+    "ocr",
+    "macos",
+    "privacy"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/platonic-solid/dsh-localai.git"
+  },
+  "homepage": "https://github.com/platonic-solid/dsh-localai#readme",
+  "bugs": {
+    "url": "https://github.com/platonic-solid/dsh-localai/issues"
+  }
+}

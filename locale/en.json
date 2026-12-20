@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local AI (Apple)",
+    "description": "On-device Apple ML as tools: all 11 Vision operations (OCR, classify, faces, document, describe, embed, barcodes, animals, pose, aesthetics, saliency) plus Foundation Models text, structured JSON, and token counting. Runs locally with no network and no API key, so images and short text never leave the machine."
+  }
+}

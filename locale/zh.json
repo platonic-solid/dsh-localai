@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "本地 AI（Apple）",
+    "description": "把 Apple 端侧 ML 变成工具：全部 11 项 Vision 能力（OCR、分类、人脸、文档、综合描述、向量、条码、动物、姿态、美学、显著性），以及 Foundation Models 文本、结构化 JSON 与 token 计数。完全本地运行，无需网络与 API key，图像与短文本不会离开本机。"
+  }
+}
