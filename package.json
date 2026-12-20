@@ -1,5 +1,5 @@
 {
-  "name": "dsh-localai",
+  "name": "dsh-apple-localai",
   "version": "0.1.0",
   "description": "On-device Apple ML as DeepSeek Harness tools: all 11 Apple Vision operations plus Foundation Models text, structured JSON, and token counting. No network, no API key.",
   "license": "MIT",
