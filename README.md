@@ -1,5 +1,7 @@
 # Local AI (Apple) — `dsh-apple-localai`
 
+> **New here?** Read the [plain-English explainer](EXPLAINER.md) — the big picture, diagrams and screenshots — or the [agent notes](AGENTS.md).
+
 Runs this Mac's on-device Apple models as DeepSeek Harness tools. No network, no API key,
 no quota — images and short text never leave the machine.
 

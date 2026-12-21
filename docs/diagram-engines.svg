@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="lt ld2">
+  <title id="lt">Two on-device engines, one bundle of tools</title>
+  <desc id="ld2">Five localai_* tools call either Apple's Vision framework through the maclens binary or the Foundation Models CLI. Everything stays on the Mac.</desc>
+  <rect width="1200" height="600" fill="#f6faf9"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#153a3a">Two on-device engines, one bundle of tools</text>
+  <text x="40" y="70" font-size="13.5" fill="#55706f">dsh-localai (npm: dsh-apple-localai) exposes Apple's Vision and Foundation Models as five DeepSeek Harness tools. No network, no API key, no quota.</text>
+
+  <text x="40" y="112" font-size="12" font-weight="700" fill="#153a3a" letter-spacing="0.4">THE 5 TOOLS THE MODEL CAN CALL</text>
+
+  <g font-size="12.5" fill="#1e3333">
+    <rect x="40" y="126" width="300" height="64" rx="10" fill="#fff" stroke="#b9d3d1"/>
+    <text x="56" y="152" font-weight="700" font-family="Menlo, monospace">localai_vision</text>
+    <text x="56" y="172" font-size="11.5">one `op` argument picks any of the 11 Vision ops</text>
+
+    <rect x="40" y="200" width="300" height="50" rx="10" fill="#fff" stroke="#b9d3d1"/>
+    <text x="56" y="222" font-weight="700" font-family="Menlo, monospace">localai_ask</text>
+    <text x="56" y="239" font-size="11.5">short prompt, optional image</text>
+
+    <rect x="40" y="260" width="300" height="50" rx="10" fill="#fff" stroke="#b9d3d1"/>
+    <text x="56" y="282" font-weight="700" font-family="Menlo, monospace">localai_json</text>
+    <text x="56" y="299" font-size="11.5">typed JSON via fields shorthand or schema</text>
+
+    <rect x="40" y="320" width="300" height="50" rx="10" fill="#fff" stroke="#b9d3d1"/>
+    <text x="56" y="342" font-weight="700" font-family="Menlo, monospace">localai_tokens</text>
+    <text x="56" y="359" font-size="11.5">token count from the on-device tokenizer</text>
+
+    <rect x="40" y="380" width="300" height="50" rx="10" fill="#fff" stroke="#b9d3d1"/>
+    <text x="56" y="402" font-weight="700" font-family="Menlo, monospace">localai_health</text>
+    <text x="56" y="419" font-size="11.5">what is live: fm, pcc, maclens path, ops</text>
+  </g>
+
+  <!-- engines -->
+  <rect x="600" y="126" width="556" height="150" rx="14" fill="#e7f3f1" stroke="#8fc0ba"/>
+  <text x="624" y="158" font-size="15" font-weight="700" fill="#153a3a">Apple Vision — the "eyes"</text>
+  <text x="624" y="180" font-size="12" fill="#33514f">deterministic computer vision on the Neural Engine · via the maclens CLI</text>
+  <g font-size="11.5" fill="#153a3a">
+    <rect x="624" y="192" width="60" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="637" y="209">ocr</text>
+    <rect x="690" y="192" width="74" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="701" y="209">classify</text>
+    <rect x="770" y="192" width="54" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="783" y="209">faces</text>
+    <rect x="830" y="192" width="76" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="841" y="209">document</text>
+    <rect x="912" y="192" width="70" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="923" y="209">describe</text>
+    <rect x="988" y="192" width="60" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="1000" y="209">embed</text>
+    <rect x="624" y="224" width="76" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="635" y="241">barcodes</text>
+    <rect x="706" y="224" width="66" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="718" y="241">animals</text>
+    <rect x="778" y="224" width="54" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="791" y="241">pose</text>
+    <rect x="838" y="224" width="80" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="848" y="241">aesthetics</text>
+    <rect x="924" y="224" width="74" height="26" rx="13" fill="#fff" stroke="#8fc0ba"/><text x="934" y="241">saliency</text>
+  </g>
+  <text x="624" y="266" font-size="11.5" fill="#55706f">Transcribes, classifies, detects — does not caption (it is not a language model).</text>
+
+  <rect x="600" y="300" width="556" height="140" rx="14" fill="#fff3e2" stroke="#e2bf85"/>
+  <text x="624" y="332" font-size="15" font-weight="700" fill="#5a3d10">Foundation Models — the "small brain"</text>
+  <text x="624" y="354" font-size="12" fill="#5f4a25">the on-device LLM (~3B parameters, 4,096-token context) · /usr/bin/fm</text>
+  <g font-size="12" fill="#5a3d10">
+    <text x="624" y="382">• localai_ask — short classification, one-line summaries, small rewrites</text>
+    <text x="624" y="402">• localai_json — typed extraction from messy text (fields or JSON Schema)</text>
+    <text x="624" y="422">• localai_tokens — count tokens with the same on-device tokenizer</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#6aa39d" stroke-width="2.2" fill="none" marker-end="url(#la)">
+    <path d="M340 158 C 470 158, 480 180, 594 190"/>
+    <path d="M340 225 C 460 225, 470 350, 594 360"/>
+    <path d="M340 285 C 470 285, 480 370, 594 378"/>
+    <path d="M340 345 C 470 345, 490 390, 594 396"/>
+  </g>
+  <g stroke="#c9a24f" stroke-width="2.2" fill="none" stroke-dasharray="5 4" marker-end="url(#la)">
+    <path d="M340 405 C 450 405, 450 250, 594 230"/>
+  </g>
+  <text x="352" y="440" font-size="11" fill="#55706f">health checks both engines</text>
+
+  <!-- bottom card -->
+  <rect x="40" y="470" width="1116" height="104" rx="13" fill="#153a3a"/>
+  <text x="64" y="500" font-size="15" font-weight="700" fill="#fff">Why this exists — and what it saves</text>
+  <text x="64" y="524" font-size="12.5" fill="#cfe6e3">1 · the bundled maclens_* tools exposed only 5 of the 11 Vision operations (embed, barcodes, animals, pose, aesthetics, saliency were CLI-only).</text>
+  <text x="64" y="544" font-size="12.5" fill="#cfe6e3">2 · nothing exposed Foundation Models' structured-output (--schema) or token-counting modes. 3 · every tool declares a real output contract, so registration can't silently fail.</text>
+  <text x="64" y="564" font-size="12.5" fill="#9ed0c9">The real saving is not sending the input at all: an image handed to a cloud model costs thousands of tokens; <tspan font-family="Menlo, monospace">localai_vision</tspan> returns its text for free.</text>
+
+  <defs>
+    <marker id="la" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6aa39d"/>
+    </marker>
+  </defs>
+</svg>
