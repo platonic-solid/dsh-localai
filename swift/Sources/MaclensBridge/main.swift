@@ -10,8 +10,13 @@
 //   maclens faces    --image <path>
 //   maclens document --image <path> [--languages zh-Hans,en-US] [--max-lines N]
 //   maclens describe --image <path> [--languages zh-Hans,en-US] [--top 5] [--max-lines N]
+//   maclens ask      [--image <path>] [--instructions TEXT] [--stream] -- <prompt>
 //
 // Output: one JSON object on stdout, errors as {"error": "..."} with exit 1.
+// With `ask --stream`: NDJSON lines on stdout, flushed as generation proceeds
+//   {"event":"delta","text":"..."}
+//   {"event":"done","task":"ask","text":"...","seconds":0.42}
+// or {"error":"..."} and exit 1. `--stream` is only valid with the ask task.
 
 import Foundation
 import Vision
@@ -31,6 +36,7 @@ struct Args {
     var format: String = "floats"
     var instructions: String = ""
     var prompt: String = ""
+    var stream: Bool = false
 }
 
 func parseArgs(_ argv: [String]) -> Args? {
@@ -70,6 +76,8 @@ func parseArgs(_ argv: [String]) -> Args? {
             i += 1
             guard i < argv.count else { return nil }
             args.instructions = argv[i]
+        case "--stream":
+            args.stream = true
         case "--":
             // Everything after -- is positional (e.g. a prompt starting with "-").
             positional.append(contentsOf: argv[(i + 1)...])
@@ -581,7 +589,7 @@ func runSaliency(image: CGImage) throws -> [String: Any] {
 func main() async -> Int32 {
     let argv = CommandLine.arguments
     guard let args = parseArgs(argv) else {
-        print(jsonString(["error": "usage: maclens <ocr|classify|faces|document|describe|embed|barcodes|animals|pose|aesthetics|saliency|ask> --image <path> [--languages a,b] [--top N] [--max-lines N] [--slice] [--slice-height N] [--format floats|base64] [--instructions TEXT]"]))
+        print(jsonString(["error": "usage: maclens <ocr|classify|faces|document|describe|embed|barcodes|animals|pose|aesthetics|saliency|ask> --image <path> [--languages a,b] [--top N] [--max-lines N] [--slice] [--slice-height N] [--format floats|base64] [--instructions TEXT] [--stream (ask only)]"]))
         return 2
     }
     let validTasks = ["ocr", "classify", "faces", "document", "describe", "embed", "barcodes", "animals", "pose", "aesthetics", "saliency", "ask"]
@@ -589,11 +597,19 @@ func main() async -> Int32 {
         print(jsonString(["error": "unknown task: \(args.task)"]))
         return 2
     }
+    if args.stream && args.task != "ask" {
+        print(jsonString(["error": "--stream is only supported with the ask task"]))
+        return 2
+    }
     do {
         if args.task == "ask" {
             guard #available(macOS 27.0, *) else {
                 print(jsonString(["error": "ask requires macOS 27 or newer"]))
                 return 1
+            }
+            if args.stream {
+                try await runAskStream(prompt: args.prompt, instructions: args.instructions, imagePath: args.imagePath)
+                return 0
             }
             let result = try await runAsk(prompt: args.prompt, instructions: args.instructions, imagePath: args.imagePath)
             print(jsonString(result))
@@ -658,7 +674,11 @@ func main() async -> Int32 {
         print(jsonString(result))
         return 0
     } catch {
-        print(jsonString(["error": error.localizedDescription]))
+        if args.stream {
+            emitStreamLine(["error": error.localizedDescription])
+        } else {
+            print(jsonString(["error": error.localizedDescription]))
+        }
         return 1
     }
 }

@@ -90,6 +90,24 @@ Environment overrides: `MACLENS_BIN` pins the Vision binary, `FM_BIN` pins the F
 Models CLI, `DSH_PROFILE` chooses which profile's `dsh-maclens` install is preferred
 (only used if the bundled binary is absent).
 
+## `maclens ask --stream`
+
+The bundled `maclens` helper's `ask` task (FoundationModels) supports a `--stream`
+flag. Without it, `ask` still prints exactly one JSON object
+(`{"task":"ask","text":"...","seconds":...}`). With it, stdout is newline-delimited
+JSON, flushed after every line as generation proceeds:
+
+```
+{"event":"delta","text":"..."}
+{"event":"done","task":"ask","text":"<full text>","seconds":0.42}
+```
+
+On failure it prints `{"error":"..."}` and exits 1. The FoundationModels stream's
+snapshot `content` is cumulative, so the helper emits only the new suffix per
+snapshot. `--stream` is only valid with `ask`; any other task rejects it with exit
+2. The `solidcraft-bridge` 1.1.0 uses this for real SSE token streaming on
+`maclens+fm`.
+
 ## 0.2.0 — bundled fixed Vision binary
 
 The bundle now includes the 11-op Vision CLI and the Swift source that builds it. The
