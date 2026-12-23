@@ -9,7 +9,8 @@ Machine-readable summary for AI agents.
 - **Does:** registers 5 tools on DSH exposing Apple on-device ML: all 11 Apple
   Vision operations + Foundation Models text / structured JSON / token counting.
 - **Privacy:** no network, no API key, no quota; images and text stay local.
-- **Peer dependency:** `dsh-maclens >= 0.1.0` (supplies `bin/maclens`).
+- **Vision binary:** bundled `bin/maclens` (11-op, source in `swift/`); the
+  `dsh-maclens` peer dependency is now optional (only for the stock 5 tools).
 
 ## Tools (what the model can call)
 
@@ -27,8 +28,8 @@ All tools return typed output (real output contract) so DSH registration succeed
 
 ## Binaries & env
 
-- Vision binary resolution: installed `dsh-maclens` package (`bin/maclens`),
-  then `MACLENS_BIN`, then `PATH`.
+- Vision binary resolution: bundled `bin/maclens`, then `MACLENS_BIN`, then an
+  installed `dsh-maclens` package (`bin/maclens`), then `PATH`.
 - FM CLI: `/usr/bin/fm` (override `FM_BIN`). `DSH_PROFILE` chooses which
   profile's `dsh-maclens` is preferred.
 - Platform: macOS on Apple-Intelligence-capable hardware; Foundation Models
@@ -38,7 +39,6 @@ All tools return typed output (real output contract) so DSH registration succeed
 
 ```sh
 dsh plugin --profile desktop add dsh-apple-localai
-dsh plugin --profile desktop add dsh-maclens   # required for localai_vision
 ```
 
 ## Layout

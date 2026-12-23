@@ -9,8 +9,11 @@ no quota — images and short text never leave the machine.
 
 ```sh
 dsh plugin --profile desktop add dsh-apple-localai
-dsh plugin --profile desktop add dsh-maclens   # supplies the `maclens` binary used by localai_vision
 ```
+
+No second plugin is required: the bundle ships its own fixed 11-op Apple Vision
+binary (`bin/maclens`, source in `swift/`). `dsh-maclens` is only needed if you
+also want the stock `maclens_*` tools.
 
 Restart the DSH host if the bundle does not hot-reload. `localai_health` reports whether the
 Foundation Models CLI and the `maclens` binary resolved, and lists the Vision operations.
@@ -73,16 +76,35 @@ upstream.
 - **Not a captioner**: Vision transcribes and classifies but does not describe scenes.
 - **Terminal/GUI only**: Apple Foundation Models refuse to run from a launchd daemon or
   background service (`modelNotReady`). Inside DSH this is fine.
-- `maclens` is resolved from an installed `dsh-maclens` package, `MACLENS_BIN`, or `PATH`.
+- `maclens` resolution: bundled `bin/maclens` → `MACLENS_BIN` → an installed
+  `dsh-maclens` package → `PATH`.
 
 ## Requirements
 
-macOS with Apple Intelligence-capable hardware, `/usr/bin/fm`, and `dsh-maclens` installed
-in some DSH profile (which supplies the `maclens` binary). `localai_health` tells you
-exactly what resolved.
+macOS 27 with Apple Intelligence-capable hardware and `/usr/bin/fm`. The Vision
+binary is bundled (`bin/maclens`); building it yourself needs Xcode/Swift
+(`cd swift && swift build -c release`). `localai_health` tells you exactly what
+resolved.
 
 Environment overrides: `MACLENS_BIN` pins the Vision binary, `FM_BIN` pins the Foundation
-Models CLI, `DSH_PROFILE` chooses which profile's `dsh-maclens` install is preferred.
+Models CLI, `DSH_PROFILE` chooses which profile's `dsh-maclens` install is preferred
+(only used if the bundled binary is absent).
+
+## 0.2.0 — bundled fixed Vision binary
+
+The bundle now includes the 11-op Vision CLI and the Swift source that builds it. The
+2026-12-22 audit fixes: OCR `bbox` is top-left consistently (it was bottom-left on the
+single-shot path), sliced OCR de-duplication is in the right units, `full_text` is
+derived from the final sorted `lines`, EXIF orientation is honoured, `describe` no
+longer runs OCR twice, `classify` sorts by confidence before taking `top`, `--top`
+rejects non-positive values, and feature-print vectors are read unaligned safely.
+`isConcurrencySafe` is now false (one local model call at a time on 8 GB) and child
+stdout is decoded as UTF-8.
+
+The Swift helper also gained `ask` (FoundationModels `LanguageModelSession`, optional
+`--image`), and `localai_ask` now calls it instead of spawning `/usr/bin/fm` — one
+binary for Vision and text. `localai_json` (dynamic JSON Schema) and `localai_tokens`
+still use the `/usr/bin/fm` CLI.
 
 ## License
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-apple-localai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "On-device Apple ML as DeepSeek Harness tools: all 11 Apple Vision operations plus Foundation Models text, structured JSON, and token counting. No network, no API key.",
   "license": "MIT",
   "author": {
@@ -22,7 +22,10 @@
     "locale/*.json",
     "README.md",
     "icon.svg",
-    "LICENSE"
+    "LICENSE",
+    "bin/maclens",
+    "swift/Package.swift",
+    "swift/Sources"
   ],
   "engines": {
     "dsh": ">=0.2.1-rc.5"

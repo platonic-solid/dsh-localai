@@ -41,6 +41,19 @@ function resolveMaclens() {
   const env = process.env.MACLENS_BIN
   if (env && existsSync(env)) return env
 
+  // The bundled 11-op build. dsh-localai ships its own maclens binary, so it
+  // no longer depends on some dsh-maclens install happening to be the extended
+  // build (the npm package only has 5 ops).
+  const bundled = join(HERE, 'bin', 'maclens')
+  if (existsSync(bundled)) {
+    try {
+      chmodSync(bundled, 0o755)
+    } catch {
+      // spawn surfaces a real failure if it cannot execute
+    }
+    return bundled
+  }
+
   // Sibling package in the same node_modules (the usual case).
   const sibling = join(HERE, '..', 'dsh-maclens', 'bin', 'maclens')
   if (existsSync(sibling)) return sibling
@@ -101,6 +114,10 @@ function run(bin, args, signal, timeoutMs) {
       }
     }, timeoutMs)
 
+    // Set the stream encoding once: concatenating raw Buffers decodes each
+    // chunk separately and corrupts a multi-byte UTF-8 character at a boundary.
+    child.stdout.setEncoding('utf8')
+    child.stderr.setEncoding('utf8')
     child.stdout.on('data', (chunk) => { stdout += chunk })
     child.stderr.on('data', (chunk) => { stderr += chunk })
     child.on('error', (error) => {
@@ -114,16 +131,16 @@ function run(bin, args, signal, timeoutMs) {
   })
 }
 
-async function runMaclens(op, args, signal) {
+async function runMaclens(op, args, signal, timeoutMs = MAC_TIMEOUT_MS) {
   const bin = resolveMaclens()
-  const result = await run(bin, [op, ...args], signal, MAC_TIMEOUT_MS)
+  const result = await run(bin, [op, ...args], signal, timeoutMs)
   if (result.error) {
     throw new Error(
       `localai: cannot run the maclens binary (${result.error.message}). ` +
       'Install dsh-maclens in this profile, or set MACLENS_BIN to the binary path.',
     )
   }
-  if (result.timedOut) throw new Error(`localai: maclens ${op} timed out after ${MAC_TIMEOUT_MS / 1000}s`)
+  if (result.timedOut) throw new Error(`localai: maclens ${op} timed out after ${timeoutMs / 1000}s`)
   if (result.code !== 0) {
     throw new Error(`localai: maclens ${op} failed (exit ${result.code}): ${(result.stderr || result.stdout).trim().slice(0, 400)}`)
   }
@@ -201,7 +218,9 @@ function makeTool(def) {
       }],
     },
     timeoutMs: def.timeoutMs,
-    isConcurrencySafe: () => true,
+    // The Apple engines are single-user, Memory-limited processes on this
+    // 8 GB M1: run one local call at a time rather than spawning N fm runs.
+    isConcurrencySafe: () => false,
     presentCall: (args) => ({
       card: 'generic',
       title: def.name,
@@ -248,6 +267,14 @@ export function apply(ctx) {
       }
       const image = requirePath(args, 'localai_vision')
       const cliArgs = ['--image', image]
+      for (const field of ['top', 'maxLines', 'sliceHeight']) {
+        if (args[field] !== undefined) {
+          const n = Number(args[field])
+          if (!Number.isInteger(n) || n <= 0) {
+            throw new Error(`localai_vision: "${field}" must be a positive integer`)
+          }
+        }
+      }
 
       const wants = (flag) => op === 'describe' || {
         languages: ['ocr', 'document'],
@@ -289,15 +316,20 @@ export function apply(ctx) {
       if (typeof args?.prompt !== 'string' || args.prompt.trim() === '') {
         throw new Error('localai_ask needs a non-empty string "prompt".')
       }
-      const cliArgs = ['respond', '--no-stream']
+      if (args.model && args.model !== 'system') {
+        throw new Error('localai_ask: only model=system is available through the Swift helper')
+      }
+      const cliArgs = []
       if (args.instructions) cliArgs.push('--instructions', String(args.instructions))
       if (args.image) {
         if (!existsSync(args.image)) throw new Error(`localai_ask: no such image: ${args.image}`)
         cliArgs.push('--image', String(args.image))
       }
-      if (args.model) cliArgs.push('--model', String(args.model))
-      cliArgs.push(String(args.prompt))
-      return runFm(cliArgs, exec.signal)
+      // `ask` is the FoundationModels subcommand of the bundled Swift helper:
+      // one process for Vision and the language model, no /usr/bin/fm child.
+      cliArgs.push('--', String(args.prompt))
+      const out = await runMaclens('ask', cliArgs, exec.signal, FM_TIMEOUT_MS)
+      return String(out.text ?? '')
     },
   }))
 
@@ -374,7 +406,10 @@ export function apply(ctx) {
       cliArgs.push(String(args.text))
       const raw = await runFm(cliArgs, exec.signal)
       const value = Number.parseInt(raw.trim(), 10)
-      return Number.isFinite(value) ? value : raw
+      if (!Number.isFinite(value)) {
+        throw new Error(`localai_tokens: fm returned a non-integer: ${raw.slice(0, 200)}`)
+      }
+      return value
     },
   }))
 

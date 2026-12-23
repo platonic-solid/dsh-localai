@@ -52,8 +52,10 @@ send only what matters upstream.
 
 ```sh
 dsh plugin --profile desktop add dsh-apple-localai
-dsh plugin --profile desktop add dsh-maclens   # supplies the maclens binary
 ```
+
+The bundle carries its own 11-op `bin/maclens` (source in `swift/`), so no
+second plugin is needed.
 
 Restart the DSH host if it doesn't hot-reload. `localai_health` then tells you
 what resolved.
@@ -69,5 +71,6 @@ what resolved.
   use the default `system` model.
 - **Terminal/GUI session only**: Apple Foundation Models refuse to run from a
   launchd daemon or background service (`modelNotReady`).
-- `maclens` is found from an installed `dsh-maclens`, `MACLENS_BIN`, or `PATH`.
+- `maclens` is found bundled in the package, then from `MACLENS_BIN`, an
+  installed `dsh-maclens`, or `PATH`.
 - Needs macOS on Apple-Intelligence-capable hardware with `/usr/bin/fm`.
